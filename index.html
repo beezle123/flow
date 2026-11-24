@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Flow Planner</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="theme-color" content="#1F9D6B">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700;6..12,800&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <a class="brand" href="#today" aria-label="Flow home">
+      <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><rect width="32" height="32" rx="10" fill="var(--accent)"/><path d="M7 19c3-6 6-6 9 0s6 6 9 0" fill="none" stroke="var(--accent-ink)" stroke-width="3" stroke-linecap="round"/><circle cx="23" cy="10" r="2.6" fill="var(--sun)"/></svg>
+      <span>flow</span>
+    </a>
+    <nav class="tabs" id="tabs" aria-label="Views">
+      <a href="#today" data-view="today">Day</a>
+      <a href="#week" data-view="week">Week</a>
+      <a href="#all" data-view="all">All</a>
+      <a href="#done" data-view="done">Done</a>
+      <a href="#stats" data-view="stats">Stats</a>
+    </nav>
+    <div class="top-right">
+      <button class="chip-btn streak" id="streakChip" title="Day streak"></button>
+      <button class="level" id="levelChip" title="Your level"></button>
+      <button class="icon-btn" id="settingsBtn" aria-label="Settings"></button>
+    </div>
+  </div>
+</header>
+
+<section class="quick-wrap">
+  <form class="quick" id="quickForm" autocomplete="off">
+    <span class="quick-plus" aria-hidden="true"></span>
+    <input id="quickInput" type="text" placeholder="Add a task… try “Write report 45m #work tomorrow”" aria-label="Add a task">
+    <button class="btn primary" type="submit">Add</button>
+  </form>
+  <div class="quick-preview" id="quickPreview" aria-live="polite"></div>
+</section>
+
+<div class="trackbar" id="trackbar" hidden></div>
+
+<main id="view" class="view"></main>
+
+<nav class="bottomnav" id="bottomnav" aria-label="Views">
+  <a href="#today" data-view="today"><span data-icon="sun"></span>Day</a>
+  <a href="#week" data-view="week"><span data-icon="week"></span>Week</a>
+  <a href="#all" data-view="all"><span data-icon="list"></span>All</a>
+  <a href="#done" data-view="done"><span data-icon="check"></span>Done</a>
+  <a href="#stats" data-view="stats"><span data-icon="chart"></span>Stats</a>
+</nav>
+
+<div id="modalRoot"></div>
+<div id="focusRoot"></div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<div class="tooltip" id="tooltip" hidden></div>
+<canvas id="confetti" aria-hidden="true"></canvas>
+
+<script src="js/util.js"></script>
+<script src="js/store.js"></script>
+<script src="js/dnd.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
