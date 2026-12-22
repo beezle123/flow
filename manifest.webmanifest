@@ -1,0 +1,9 @@
+{
+  "name": "Flow Planner",
+  "short_name": "Flow",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#F2F5EF",
+  "theme_color": "#1D9A68",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
