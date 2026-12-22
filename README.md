@@ -10,21 +10,24 @@ The container serves the app and saves your tasks to a file on the NAS, so your 
 desktop all see the same list. Each browser keeps an offline copy and syncs when it can reach the NAS;
 edits made on two devices at the same time are merged task by task.
 
-**With SSH on the NAS:**
+**Install:** download [`docker-compose.yml`](docker-compose.yml) to your NAS and start it. That's all;
+there's nothing to clone or build. With SSH:
 
 ```bash
-git clone https://github.com/beezle123/flow.git
-cd flow
-docker compose up -d --build
+mkdir flow && cd flow
+curl -fsSLO https://raw.githubusercontent.com/beezle123/flow/main/docker-compose.yml
+docker compose up -d
 ```
+
+With a GUI (Synology Container Manager, QNAP Container Station, Portainer, Unraid…): create a new
+*project / stack* and paste the contents of `docker-compose.yml`.
 
 Then open `http://<your-nas-ip>:8080` on any device in your network.
 
-**With a GUI (Synology Container Manager, QNAP Container Station, Portainer, Unraid…):** create a
-new *project / stack* from this folder's `docker-compose.yml` (copy the repo onto the NAS first), and
-let it build.
-
-**Update to a newer version:** `git pull && docker compose up -d --build`. Your data is kept.
+**Updates are automatic.** Every change to `main` publishes a new image (`ghcr.io/beezle123/flow`, for
+both Intel/AMD and ARM NAS models). The bundled Watchtower container checks hourly and restarts Flow
+on the new version; your data is kept. To update right away instead:
+`docker compose pull && docker compose up -d`.
 
 | Setting (in `docker-compose.yml`) | What it does |
 | --- | --- |
@@ -32,6 +35,7 @@ let it build.
 | `FLOW_PASSWORD` | Turn on a login (user name `flow`). Recommended if others use your network. |
 | `volumes:` | Data lives in the Docker volume `flow-data`. To keep it in a normal NAS share, use a folder path such as `/volume1/docker/flow:/data` (it must be writable for user ID 1000). |
 | `TZ` | Your time zone, used for backup file names. |
+| `watchtower` service | Automatic updates. Delete it to update only by hand. |
 
 **Your data on the NAS:** `/data/flow.json`, plus one backup per day in `/data/backups/`
 (the last 14 are kept). To restore, stop the container, copy a backup over `flow.json`, start it again.
@@ -45,6 +49,7 @@ Keep it on your home network. If you want access from outside, put it behind you
 with HTTPS and set `FLOW_PASSWORD`; don't forward the port directly to the internet.
 
 Without Docker, any machine with Node 18+ works: `node server.js` (data goes to `./data`).
+To build the image yourself from a clone: `docker compose -f docker-compose.dev.yml up -d --build`.
 
 ## Features
 
@@ -92,5 +97,6 @@ The first launch shows example tasks; clear them with one click. **Settings → 
 - `js/sync.js` – optional sync with the NAS server (three-way merge)
 - `js/dnd.js` – pointer-based drag & drop (mouse + touch)
 - `server.js` – dependency-free Node server: serves the app, stores state, daily backups, optional login
-- `Dockerfile`, `docker-compose.yml` – container setup
+- `Dockerfile`, `docker-compose.yml` – container setup (`docker-compose.dev.yml` builds locally)
+- `.github/workflows/docker.yml` – publishes the image to GitHub's container registry on every push to `main`
 - `js/app.js` – views, rituals, focus timer, celebrations

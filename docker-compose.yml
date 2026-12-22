@@ -1,19 +1,38 @@
+# Flow on your NAS. This file is all you need: copy it to the NAS and run `docker compose up -d`
+# (or create a project/stack from it in Container Manager, Container Station, Portainer, Unraid…).
+# Then open http://<nas-ip>:8080. Watchtower checks for a new Flow version every hour and updates it.
+
 services:
   flow:
-    build: .
-    image: flow-planner:latest
+    image: ghcr.io/beezle123/flow:latest
     container_name: flow
     restart: unless-stopped
     ports:
       - "8080:8080"          # change the left number if 8080 is taken on your NAS
     environment:
-      TZ: Europe/Berlin      # used for backup file names and logs
+      TZ: Etc/UTC            # your time zone, e.g. America/New_York (used for backup file names)
       # FLOW_PASSWORD: "change-me"   # uncomment to require a login (user name: flow)
     volumes:
       - flow-data:/data
       # To keep the data in a NAS share you can browse instead, replace the line above with e.g.
       #   - /volume1/docker/flow:/data
       # and make that folder writable for UID 1000 (or add `user: "<uid>:<gid>"` to this service).
+    labels:
+      com.centurylinklabs.watchtower.enable: "true"
+
+  # Automatic updates. Remove this service if you'd rather update by hand:
+  #   docker compose pull && docker compose up -d
+  watchtower:
+    image: containrrr/watchtower:latest
+    container_name: flow-watchtower
+    restart: unless-stopped
+    command: --label-enable --cleanup --interval 3600
+    environment:
+      TZ: Etc/UTC
+      # On Docker Engine 29 or newer, if the logs say "client version 1.25 is too old", uncomment:
+      # DOCKER_API_VERSION: "1.44"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
 
 volumes:
   flow-data:

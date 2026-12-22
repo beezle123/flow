@@ -1,0 +1,13 @@
+# Build Flow from this folder instead of pulling the published image (for development):
+#   docker compose -f docker-compose.dev.yml up -d --build
+services:
+  flow:
+    build: .
+    image: flow-planner:dev
+    container_name: flow-dev
+    ports:
+      - "8080:8080"
+    volumes:
+      - flow-dev-data:/data
+volumes:
+  flow-dev-data:

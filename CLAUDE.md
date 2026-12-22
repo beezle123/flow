@@ -26,6 +26,8 @@ unless the user explicitly asks. The server stays a single dependency-free file.
 | `js/dnd.js` | `DnD` — pointer-based drag & drop (mouse + touch long-press). |
 | `server.js` | Node HTTP server: whitelisted static files, `GET/PUT /api/state`, `/healthz`, atomic writes to `$DATA_DIR/flow.json`, daily backups, optional Basic auth (`FLOW_PASSWORD`). |
 | `Dockerfile`, `docker-compose.yml` | `node:22-alpine`, runs as `node`, data in volume `/data`, port 8080. |
+| `.github/workflows/docker.yml` | On push to `main`: builds `linux/amd64` + `linux/arm64` and pushes `ghcr.io/beezle123/flow:latest` (+ short-SHA tag). |
+| `docker-compose.yml` / `docker-compose.dev.yml` | User install (pulls the published image, Watchtower auto-updates hourly) / local build from source. |
 | `js/app.js` | Everything UI: queries, card rendering, the five views, modals (editor, morning, evening, settings, level), focus timer, tick loop, toasts, sound, confetti, event delegation, routing, init. |
 
 Scripts share globals and **load order matters**: `util.js` → `store.js` → `sync.js` → `dnd.js` → `app.js`.
@@ -56,6 +58,8 @@ Scripts share globals and **load order matters**: `util.js` → `store.js` → `
 - Sync only starts when served over http(s) **and** `/api/state` answers `{ flow: 1 }`; otherwise the app
   behaves exactly as standalone. Any new file the page loads must be added to `STATIC` in `server.js`
   and copied in the `Dockerfile`.
+- **Merging to `main` ships to the user's NAS within about an hour** (CI image + Watchtower). Keep `main`
+  releasable, and keep stored data backward compatible: an old browser cache may sync against a new server.
 
 ## Patterns to follow
 
