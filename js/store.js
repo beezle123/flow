@@ -27,6 +27,7 @@ function loadState() {
 }
 function saveState(S) {
   try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch (e) { /* ignore */ }
+  if (typeof Sync !== 'undefined') Sync.changed();
 }
 
 function makeTask(p) {

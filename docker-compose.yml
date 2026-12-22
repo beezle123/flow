@@ -1,0 +1,19 @@
+services:
+  flow:
+    build: .
+    image: flow-planner:latest
+    container_name: flow
+    restart: unless-stopped
+    ports:
+      - "8080:8080"          # change the left number if 8080 is taken on your NAS
+    environment:
+      TZ: Europe/Berlin      # used for backup file names and logs
+      # FLOW_PASSWORD: "change-me"   # uncomment to require a login (user name: flow)
+    volumes:
+      - flow-data:/data
+      # To keep the data in a NAS share you can browse instead, replace the line above with e.g.
+      #   - /volume1/docker/flow:/data
+      # and make that folder writable for UID 1000 (or add `user: "<uid>:<gid>"` to this service).
+
+volumes:
+  flow-data:

@@ -4,11 +4,15 @@ Guidance for Claude (and humans) working on **Flow**, a friendly, motivating tod
 
 ## What this is
 
-A single-page web app in plain HTML/CSS/JavaScript. **No build step, no framework, no dependencies, no server.**
-Open `index.html` directly (works from `file://`) or serve the folder statically. Data lives in `localStorage`.
+A single-page web app in plain HTML/CSS/JavaScript. **No build step, no framework, no npm dependencies.**
+Two ways to run it, and both must keep working:
 
-Keep it that way: don't introduce bundlers, npm packages, ES modules (they break `file://`), or a backend
-unless the user explicitly asks.
+1. **Standalone:** open `index.html` directly (`file://`). Data lives in `localStorage` only.
+2. **NAS / Docker:** `server.js` (Node built-ins only) serves the app and stores one shared state file;
+   `js/sync.js` syncs browsers with it. The user asked for this so all their devices share one list.
+
+Don't introduce bundlers, npm packages, ES modules (they break `file://`), a database or extra services
+unless the user explicitly asks. The server stays a single dependency-free file.
 
 ## Layout
 
@@ -18,11 +22,14 @@ unless the user explicitly asks.
 | `styles.css` | Design tokens on `:root` (light) + dark overrides, then all component styles. |
 | `js/util.js` | Date keys, formatting, `parseQuick()` quick-add parser, `ICONS` / `icon()`, `esc()`. |
 | `js/store.js` | State shape, `loadState`/`saveState`, sample seed data, XP / levels / streaks / `ACHIEVEMENTS`. |
+| `js/sync.js` | `Sync` — optional server sync and the pure `mergeState(base, local, remote)` three-way merge. |
 | `js/dnd.js` | `DnD` — pointer-based drag & drop (mouse + touch long-press). |
+| `server.js` | Node HTTP server: whitelisted static files, `GET/PUT /api/state`, `/healthz`, atomic writes to `$DATA_DIR/flow.json`, daily backups, optional Basic auth (`FLOW_PASSWORD`). |
+| `Dockerfile`, `docker-compose.yml` | `node:22-alpine`, runs as `node`, data in volume `/data`, port 8080. |
 | `js/app.js` | Everything UI: queries, card rendering, the five views, modals (editor, morning, evening, settings, level), focus timer, tick loop, toasts, sound, confetti, event delegation, routing, init. |
 
-Scripts share globals and **load order matters**: `util.js` → `store.js` → `dnd.js` → `app.js`.
-`util.js` and `store.js` end with a `module.exports` guard so pure functions can be tested in Node.
+Scripts share globals and **load order matters**: `util.js` → `store.js` → `sync.js` → `dnd.js` → `app.js`.
+`util.js`, `store.js` and `sync.js` end with a `module.exports` guard so pure functions can be tested in Node.
 
 ## Core concepts
 
@@ -35,6 +42,20 @@ Scripts share globals and **load order matters**: `util.js` → `store.js` → `
 - **UI state `UI`** is ephemeral (current view, viewed day/week, filters) and not persisted.
 - **XP, levels, streaks and badges are derived** from data (`computeXP`, `levelInfo`, `streaks`, `statsContext`),
   never stored as counters — so undo stays consistent. Only "already celebrated" markers are stored.
+
+## Sync
+
+- `saveState()` calls `Sync.changed()`, which debounces a `PUT /api/state` with `{ baseRev, state }`.
+  The server answers `409` with its current document when `baseRev` is stale; the client then merges.
+- Each browser stores the last agreed state and revision (`localStorage` key `flow.sync.v1`). "Dirty" is
+  computed by comparing current `S` with that base, so offline edits are pushed whenever the server is back.
+- `mergeState` merges tasks by `id`, journal entries by day, sessions by `at|date|minutes|taskId`;
+  scalars (`settings`, `tracking`, `focus`…) take the side that changed. If both changed, this device wins.
+- Remote state is applied only when no modal or drag is open (`canApply`), and achievements/levels
+  reached elsewhere are marked seen so they don't celebrate twice.
+- Sync only starts when served over http(s) **and** `/api/state` answers `{ flow: 1 }`; otherwise the app
+  behaves exactly as standalone. Any new file the page loads must be added to `STATIC` in `server.js`
+  and copied in the `Dockerfile`.
 
 ## Patterns to follow
 
@@ -74,12 +95,15 @@ There is no test suite. Before committing UI changes:
    visit `#today #week #all #done #stats` at desktop (1360px) and phone (390px, dark) sizes, and assert no
    `pageerror`/console errors and `document.documentElement.scrollWidth <= innerWidth`.
 3. For drag & drop changes, exercise a mouse drag and a touch long-press drag (CDP `Input.dispatchTouchEvent`).
+4. For sync/server changes: `node server.js` (or `docker build` + `docker run -p 8099:8080`), open two separate
+   browser contexts, make conflicting edits in both, and check both converge and `#syncChip` reads *Synced*.
+   The merge alone can be checked in Node: `require('./js/sync.js').mergeState(base, local, remote)`.
 
 To start clean in a browser: `localStorage.removeItem('flow.planner.v1')` (the app then re-seeds example tasks).
 
 ## Gotchas
 
-- Changing the state shape: add defaults in `freshState()`; `loadState()` merges stored data over it. Bump
+- Changing the state shape: add defaults in `freshState()`, and teach `mergeState` how to merge any new top-level key; `loadState()` merges stored data over it. Bump
   `STORE_KEY` only for breaking changes (and migrate rather than discard user data).
 - New badges go in `ACHIEVEMENTS` with a pure `test(ctx)`; add any new inputs to `statsContext()`.
 - The daily-goal bonus and XP rules are mirrored in the Level modal text (`openLevel`) — update both.

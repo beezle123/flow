@@ -708,7 +708,7 @@ function openSettings() {
     </div>
     <div class="field"><span class="flabel">Theme</span><div class="seg">${['auto', 'light', 'dark'].map(t => `<button type="button" data-theme-set="${t}" class="${s.theme === t ? 'sel' : ''}">${t[0].toUpperCase() + t.slice(1)}</button>`).join('')}</div></div>
     <label class="switch"><input type="checkbox" id="stSound" ${s.sound ? 'checked' : ''}><span></span>Sounds for completions and timers</label>
-    <div class="field"><span class="flabel">Your data</span><p class="muted small">Everything is stored in this browser only. Export a backup now and then.</p>
+    <div class="field"><span class="flabel">Your data</span><p class="muted small">${Sync.enabled ? 'Synced to your NAS, with daily backups there. This browser keeps a copy for offline use.' : 'Everything is stored in this browser only. Export a backup now and then.'}</p>
       <div class="row wrap"><button type="button" class="btn ghost" id="stExport">Export backup</button><label class="btn ghost file">Import backup<input type="file" id="stImport" accept="application/json"></label>
       ${S.sample ? `<button type="button" class="btn ghost" data-act="clearsample">Clear examples</button>` : ''}
       <button type="button" class="btn ghost danger" id="stReset">Erase everything</button></div><p class="small" id="stMsg"></p></div>
@@ -1079,3 +1079,34 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) { ti
 if (S.focus && S.focus.endsAt) UI.focusOpen = true;
 route();
 setInterval(tick, 1000);
+
+/* ---------- NAS sync (only active when served by server.js) ---------- */
+function markAllSeen() {
+  const ctx = statsContext(S);
+  for (const a of ACHIEVEMENTS) if (!S.seenAchievements[a.id] && a.test(ctx)) S.seenAchievements[a.id] = Date.now();
+  S.lastLevel = levelInfo(computeXP(S)).level;   // no celebrations for progress made on another device
+}
+const SYNC_TEXT = { synced: 'Synced', syncing: 'Syncing…', offline: 'Offline', error: 'Sync problem' };
+Sync.start({
+  get: () => S,
+  canApply: () => !modalClose && !DnD.active(),
+  apply: st => {
+    Object.keys(S).forEach(k => delete S[k]);
+    Object.assign(S, freshState(), st);
+    S.settings = { ...DEFAULT_SETTINGS, ...(st.settings || {}) };
+    if (!S.focus) UI.focusOpen = false;
+    markAllSeen();
+    saveState(S);
+    render();
+  },
+  status: (state, detail, lastOk) => {
+    const chip = $('#syncChip');
+    chip.hidden = false;
+    chip.className = `sync-chip ${state}`;
+    chip.innerHTML = `<i></i><span>${SYNC_TEXT[state] || state}</span>`;
+    chip.title = state === 'synced' ? `Saved on your NAS${lastOk ? ' at ' + new Date(lastOk).toLocaleTimeString() : ''}. Click to check now.`
+      : state === 'offline' ? 'Can’t reach your NAS. Changes are kept in this browser and sync when it’s back.'
+      : state === 'error' ? `Sync problem: ${detail || 'unknown'}. Changes are kept in this browser.` : 'Saving to your NAS…';
+  }
+});
+$('#syncChip').addEventListener('click', () => Sync.poll());
