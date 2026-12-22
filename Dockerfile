@@ -1,6 +1,6 @@
 FROM node:22-alpine
 WORKDIR /app
-COPY index.html styles.css manifest.webmanifest icon.svg server.js ./
+COPY index.html styles.css manifest.webmanifest icon.svg apple-touch-icon.png server.js ./
 COPY js ./js
 ENV NODE_ENV=production PORT=8080 DATA_DIR=/data
 RUN mkdir -p /data && chown node:node /data

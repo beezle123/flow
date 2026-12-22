@@ -40,7 +40,12 @@ on the new version; your data is kept. To update right away instead:
 **Your data on the NAS:** `/data/flow.json`, plus one backup per day in `/data/backups/`
 (the last 14 are kept). To restore, stop the container, copy a backup over `flow.json`, start it again.
 
-**Phone home screen:** open the page in Safari or Chrome and choose *Add to Home Screen*.
+**Phone home screen:**
+- *iPhone / iPad:* open `http://<your-nas-ip>:8080` in **Safari**, tap the Share button, then
+  *Add to Home Screen* → *Add*. Flow opens full screen with its own icon, like an app.
+- *Android:* open it in Chrome, tap ⋮ → *Add to Home screen*.
+
+Give your NAS a fixed IP address (or use its host name) so the home-screen icon keeps working.
 
 The sync chip next to the streak in the header shows the status: *Synced*, *Syncing…*, *Offline*
 (changes stay in the browser and sync later) or *Sync problem* (hover it for the reason).

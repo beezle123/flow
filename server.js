@@ -27,7 +27,8 @@ const STATIC = {
   '/js/dnd.js': ['js/dnd.js', 'text/javascript; charset=utf-8'],
   '/js/app.js': ['js/app.js', 'text/javascript; charset=utf-8'],
   '/manifest.webmanifest': ['manifest.webmanifest', 'application/manifest+json'],
-  '/icon.svg': ['icon.svg', 'image/svg+xml']
+  '/icon.svg': ['icon.svg', 'image/svg+xml'],
+  '/apple-touch-icon.png': ['apple-touch-icon.png', 'image/png']
 };
 
 fs.mkdirSync(BACKUP_DIR, { recursive: true });
